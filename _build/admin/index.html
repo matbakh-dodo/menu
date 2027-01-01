@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة مطبخ دودو</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#12100d">
+<style>
+:root{--bg:#0e0c0a;--panel:#17130f;--panel2:#1f1913;--line:#2e261d;--gold:#e2b972;--ink:#f7f1e6;--muted:#b9aa96;--ok:#5ec26a;--no:#e2694b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 4px}
+h2{font-size:17px;color:var(--gold);margin:22px 0 8px}
+button{font-family:inherit;font-size:15px;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--panel2);color:var(--ink)}
+button.primary{background:linear-gradient(180deg,#27b455,#128c3e);color:#fff;font-weight:700}
+button.gold{background:linear-gradient(180deg,#f0cf94,#c9922f);color:#1a1409;font-weight:700}
+button:active{transform:scale(.98)}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px;margin:10px 0}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:13px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-family:inherit;font-size:15px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+.tabs button{white-space:nowrap;font-size:14px;padding:8px 14px;border:1px solid var(--line);background:var(--panel)}
+.tabs button.on{background:linear-gradient(180deg,#f0cf94,#c9922f);color:#1a1409;border-color:transparent;font-weight:700}
+.pill{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.new{color:#f0c46a;border-color:rgba(226,185,114,.4)}
+.pill.done{color:#9fe0a7;border-color:rgba(94,194,106,.4)}
+.pill.cancel{color:#f0a08c;border-color:rgba(226,105,75,.4)}
+.items{margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.items li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--line)}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.num{font-variant-numeric:tabular-nums}
+.hide{display:none!important}
+.stat{display:flex;gap:14px;flex-wrap:wrap}
+.stat div{flex:1;min-width:120px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2)}
+.stat b{display:block;font-size:20px;color:var(--gold)}
+.err{color:#f0a08c;font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ تسجيل الدخول ============ -->
+  <section id="loginView">
+    <h1>لوحة مطبخ دودو</h1>
+    <p class="muted">الدخول للمسؤول فقط.</p>
+    <div class="card">
+      <label for="email">الإيميل</label>
+      <input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
+      <label for="pass">كلمة السر</label>
+      <input id="pass" type="password" autocomplete="current-password">
+      <div style="margin-top:14px"><button class="primary" id="btnLogin">دخول</button></div>
+      <div class="err hide" id="loginErr"></div>
+    </div>
+    <p class="muted">لو الحساب مش متعمل، لازم يتعمل من داخل Supabase (Authentication) أو بالأمر الإداري. الصفحة دي مش بتعمل حسابات.</p>
+  </section>
+
+  <!-- ============ اللوحة ============ -->
+  <section id="appView" class="hide">
+    <div class="row">
+      <div><h1 style="margin:0">لوحة مطبخ دودو</h1><div class="muted" id="whoami"></div></div>
+      <button id="btnLogout">خروج</button>
+    </div>
+
+    <div class="tabs">
+      <button data-tab="orders" class="on">الطلبات</button>
+      <button data-tab="sales">المبيعات</button>
+      <button data-tab="stock">المخزون</button>
+      <button data-tab="manual">طلب يدوي</button>
+    </div>
+
+    <!-- الطلبات -->
+    <div id="tab-orders">
+      <div class="row" style="margin:8px 0">
+        <button id="btnRefresh">تحديث</button>
+        <span class="muted" id="ordersCount"></span>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+
+    <!-- المبيعات -->
+    <div id="tab-sales" class="hide">
+      <h2>ملخص</h2>
+      <div class="stat">
+        <div><span class="muted">مبيعات النهاردة</span><b class="num" id="salesToday">0</b></div>
+        <div><span class="muted">عدد طلبات النهاردة</span><b class="num" id="ordersToday">0</b></div>
+        <div><span class="muted">مبيعات آخر 7 أيام</span><b class="num" id="sales7">0</b></div>
+      </div>
+      <h2>آخر 7 أيام</h2>
+      <div id="salesTable" class="card"></div>
+    </div>
+
+    <!-- المخزون -->
+    <div id="tab-stock" class="hide">
+      <p class="muted">المخزون بيتنقص تلقائيًا مع كل طلب. لما يوصل صفر، الصنف يتقفل ويظهر للعميل «غير متوفر». سيب الخانة فاضية لو مش عايز تتبع الصنف ده.</p>
+      <div id="stockList"></div>
+    </div>
+
+    <!-- طلب يدوي -->
+    <div id="tab-manual" class="hide">
+      <p class="muted">للطلبات اللي بتيجي على واتساب أو التليفون. بتتسجل في نفس جدول الطلبات وبتنقص المخزون زي طلبات الموقع.</p>
+      <div class="card">
+        <label for="mName">اسم العميل</label><input id="mName">
+        <label for="mPhone">التليفون</label><input id="mPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
+        <label for="mAddr">العنوان</label><textarea id="mAddr" rows="2"></textarea>
+        <label for="mNotes">ملاحظات</label><input id="mNotes">
+        <label for="mItem">الصنف</label>
+        <select id="mItem"></select>
+        <label for="mQty">الكمية</label><input id="mQty" type="number" min="1" value="1" inputmode="numeric">
+        <div style="margin-top:12px"><button class="gold" id="btnAddLine">أضف الصنف</button></div>
+        <ul class="items" id="mLines"></ul>
+        <div class="row" style="margin-top:12px">
+          <b>الإجمالي: <span class="num" id="mTotal">0</span> ج.م</b>
+          <button class="primary" id="btnManualSave">سجّل الطلب</button>
+        </div>
+        <div class="err hide" id="mErr"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+/* ---------------------------------------------------------------
+   إعدادات الاتصال — تتعبى وقت تركيب المرحلة التانية، ومش متخزنة في المستودع.
+   الـ anon key عام بطبيعته (بيظهر في أي صفحة بتتكلم مع Supabase)،
+   وده مش service_role. ممنوع تحط service_role هنا.
+----------------------------------------------------------------*/
+const SUPABASE_URL = "__SUPABASE_URL__";
+const SUPABASE_ANON_KEY = "__SUPABASE_ANON_KEY__";
+
+const CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+let sb = null;
+
+const $ = id => document.getElementById(id);
+const egp = n => (Number(n)||0).toLocaleString("en-US");
+const cairoDay = d => new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+
+function showErr(el,msg){ el.textContent = msg; el.classList.remove("hide"); }
+function hideErr(el){ el.classList.add("hide"); }
+
+async function boot(){
+  if(!SUPABASE_URL.startsWith("http")){
+    showErr($("loginErr"),"الصفحة لسه مش متوصلة بقاعدة البيانات (SUPABASE_URL فاضي).");
+    return;
+  }
+  const { createClient } = await import(CDN);
+  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const { data:{ session } } = await sb.auth.getSession();
+  if(session) enterApp(session); else $("loginView").classList.remove("hide");
+
+  sb.auth.onAuthStateChange((_e,s)=>{ if(s) enterApp(s); else leaveApp(); });
+}
+
+$("btnLogin").onclick = async () => {
+  hideErr($("loginErr"));
+  const email = $("email").value.trim(), pass = $("pass").value;
+  if(!email || !pass) return showErr($("loginErr"),"اكتب الإيميل وكلمة السر.");
+  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if(error) showErr($("loginErr"),"الدخول فشل: "+error.message);
+};
+$("pass").addEventListener("keydown",e=>{ if(e.key==="Enter") $("btnLogin").click(); });
+$("btnLogout").onclick = async () => { await sb.auth.signOut(); };
+
+let state = { orders:[], items:[], lines:[] };
+
+async function enterApp(session){
+  $("loginView").classList.add("hide");
+  $("appView").classList.remove("hide");
+  $("whoami").textContent = session.user.email || "";
+  await Promise.all([loadItems(), loadOrders()]);
+  renderManualSelect();
+}
+
+function leaveApp(){
+  $("appView").classList.add("hide");
+  $("loginView").classList.remove("hide");
+}
+
+/* ---------------- الطلبات ---------------- */
+async function loadOrders(){
+  const { data, error } = await sb.from("orders")
+    .select("id,customer_name,customer_phone,customer_address,items,total,status,notes,created_at")
+    .order("created_at",{ascending:false}).limit(100);
+  if(error){ $("ordersList").innerHTML = `<div class="card err">تعذر تحميل الطلبات: ${error.message}</div>`; return; }
+  state.orders = data || [];
+  $("ordersCount").textContent = state.orders.length + " طلب";
+  renderOrders(); renderSales();
+}
+
+function renderOrders(){
+  if(!state.orders.length){ $("ordersList").innerHTML = `<div class="card muted">مفيش طلبات لسه.</div>`; return; }
+  $("ordersList").innerHTML = state.orders.map(o=>{
+    const cls = o.status==="done"?"done":o.status==="cancelled"?"cancel":"new";
+    const label = o.status==="done"?"تم":o.status==="cancelled"?"ملغي":"جديد";
+    const items = Array.isArray(o.items)? o.items.map(l=>
+      `<li><span>${l.qty} × ${l.name}</span><span class="num">${egp((l.price||0)*(l.qty||0))}</span></li>`).join("") : "";
+    const when = new Date(o.created_at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"short",timeStyle:"short"});
+    return `<div class="card">
+      <div class="row">
+        <div><b>${o.customer_name||"—"}</b> <span class="pill ${cls}">${label}</span>
+          <div class="muted">${o.customer_phone||""} · ${when}</div></div>
+        <div class="num" style="font-weight:800;color:var(--gold)">${egp(o.total)} ج.م</div>
+      </div>
+      <div class="muted" style="margin-top:6px">${o.customer_address||""}</div>
+      ${o.notes?`<div class="muted">ملاحظات: ${o.notes}</div>`:""}
+      <ul class="items">${items}</ul>
+      <div class="row" style="margin-top:10px">
+        <button data-set="done" data-id="${o.id}">تم</button>
+        <button data-set="pending" data-id="${o.id}">جديد</button>
+        <button data-set="cancelled" data-id="${o.id}">ملغي</button>
+      </div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll("#ordersList [data-set]").forEach(b=>{
+    b.onclick = async () => {
+      const { error } = await sb.from("orders").update({status:b.dataset.set}).eq("id",b.dataset.id);
+      if(error) alert("مش اتحدث: "+error.message); else loadOrders();
+    };
+  });
+}
+
+$("btnRefresh").onclick = () => loadOrders();
+
+/* ---------------- المبيعات ---------------- */
+function renderSales(){
+  const today = cairoDay(new Date());
+  const ok = state.orders.filter(o=>o.status!=="cancelled");
+  const t = ok.filter(o=>cairoDay(new Date(o.created_at))===today);
+  $("salesToday").textContent = egp(t.reduce((s,o)=>s+Number(o.total||0),0));
+  $("ordersToday").textContent = t.length;
+  const days = {};
+  ok.forEach(o=>{ const d=cairoDay(new Date(o.created_at)); days[d]=(days[d]||0)+Number(o.total||0); });
+  const keys = Object.keys(days).sort().reverse().slice(0,7);
+  $("sales7").textContent = egp(keys.reduce((s,k)=>s+days[k],0));
+  $("salesTable").innerHTML = keys.length
+    ? keys.map(k=>`<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span>${k}</span><b class="num">${egp(days[k])} ج.م</b></div>`).join("")
+    : `<div class="muted">مفيش مبيعات مسجلة.</div>`;
+}
+
+/* ---------------- المخزون ---------------- */
+async function loadItems(){
+  const { data, error } = await sb.from("menu_items")
+    .select("id,name,price,category,is_available,stock,sort_order").order("sort_order",{ascending:true});
+  if(error){ $("stockList").innerHTML = `<div class="card err">تعذر تحميل المنيو: ${error.message}</div>`; return; }
+  state.items = data || [];
+  renderStock();
+}
+
+function renderStock(){
+  $("stockList").innerHTML = state.items.map(i=>`
+    <div class="card">
+      <div class="row">
+        <div><b>${i.name}</b><div class="muted">${i.category} · ${egp(i.price)} ج.م</div></div>
+        <span class="pill ${i.is_available?"done":"cancel"}">${i.is_available?"متوفر":"غير متوفر"}</span>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input style="max-width:110px" type="number" min="0" inputmode="numeric" data-stock="${i.id}" value="${i.stock==null?"":i.stock}" placeholder="—">
+        <button data-toggle="${i.id}">${i.is_available?"اقفله":"افتحه"}</button>
+        <button class="gold" data-save="${i.id}">حفظ</button>
+      </div>
+    </div>`).join("");
+
+  document.querySelectorAll("[data-save]").forEach(b=>{
+    b.onclick = async () => {
+      const inp = document.querySelector(`[data-stock="${b.dataset.save}"]`);
+      const raw = inp.value.trim();
+      const stock = raw===""? null : Math.max(0,parseInt(raw,10)||0);
+      const patch = { stock };
+      if(stock!==null) patch.is_available = stock > 0;
+      const { error } = await sb.from("menu_items").update(patch).eq("id",b.dataset.save);
+      if(error) alert("مش اتحفظ: "+error.message); else loadItems();
+    };
+  });
+  document.querySelectorAll("[data-toggle]").forEach(b=>{
+    b.onclick = async () => {
+      const it = state.items.find(x=>x.id===b.dataset.toggle);
+      const { error } = await sb.from("menu_items").update({is_available:!it.is_available}).eq("id",it.id);
+      if(error) alert("مش اتحدث: "+error.message); else loadItems();
+    };
+  });
+}
+
+/* ---------------- طلب يدوي ---------------- */
+function renderManualSelect(){
+  $("mItem").innerHTML = state.items.map(i=>`<option value="${i.id}">${i.name} — ${i.category} — ${egp(i.price)} ج.م</option>`).join("");
+  renderLines();
+}
+
+$("btnAddLine").onclick = () => {
+  const id = $("mItem").value, qty = Math.max(1,parseInt($("mQty").value||"1",10));
+  const it = state.items.find(x=>x.id===id);
+  if(!it) return;
+  state.lines.push({ id:it.id, name:it.name, price:Number(it.price), qty });
+  $("mQty").value = 1;
+  renderLines();
+};
+
+function renderLines(){
+  $("mLines").innerHTML = state.lines.map((l,idx)=>
+    `<li><span>${l.qty} × ${l.name}</span><span class="num">${egp(l.price*l.qty)} <button style="padding:2px 8px;font-size:12px" data-rm="${idx}">×</button></span></li>`).join("");
+  $("mTotal").textContent = egp(state.lines.reduce((s,l)=>s+l.price*l.qty,0));
+  document.querySelectorAll("[data-rm]").forEach(b=>{
+    b.onclick = () => { state.lines.splice(Number(b.dataset.rm),1); renderLines(); };
+  });
+}
+
+$("btnManualSave").onclick = async () => {
+  hideErr($("mErr"));
+  const name=$("mName").value.trim(), phone=$("mPhone").value.replace(/\D/g,""), addr=$("mAddr").value.trim(), notes=$("mNotes").value.trim();
+  if(!name) return showErr($("mErr"),"اكتب اسم العميل.");
+  if(!/^01\d{9}$/.test(phone)) return showErr($("mErr"),"التليفون لازم يبقى 01xxxxxxxxx.");
+  if(!state.lines.length) return showErr($("mErr"),"أضف صنف واحد على الأقل.");
+  /* place_order بتحسب الإجمالي من جدول المنيو وتنقص المخزون في خطوة واحدة */
+  const payload = state.lines.map(l=>({ id:l.id, qty:l.qty }));
+  const { data, error } = await sb.rpc("place_order",{
+    p_name:name, p_phone:phone, p_address:addr, p_items:payload, p_notes:notes||null, p_source:"manual"
+  });
+  if(error) return showErr($("mErr"),"مش اتسجل: "+error.message);
+  state.lines=[]; $("mName").value=""; $("mPhone").value=""; $("mAddr").value=""; $("mNotes").value="";
+  renderLines(); await Promise.all([loadItems(),loadOrders()]);
+  alert("اتسجل. الإجمالي: "+(data&&data.total?data.total:"—")+" ج.م");
+};
+
+/* ---------------- التبويبات ---------------- */
+document.querySelectorAll(".tabs button").forEach(b=>{
+  b.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+    ["orders","sales","stock","manual"].forEach(t=>$("tab-"+t).classList.toggle("hide",t!==b.dataset.tab));
+  };
+});
+
+boot().catch(e=>showErr($("loginErr"),"خطأ في التحميل: "+e.message));
+</script>
+</body>
+</html>
