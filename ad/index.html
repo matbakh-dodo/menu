@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مطبخ دودو | الإعلان</title>
+<meta name="description" content="إعلان مطبخ دودو. اطلب من المنيو على wwwmedo1052-alt.github.io أو على واتساب 01128453664.">
+<meta name="theme-color" content="#0e0c0a">
+<link rel="icon" href="../assets/logo-96.jpg">
+<link rel="apple-touch-icon" href="../assets/logo.jpg">
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="مطبخ دودو | الإعلان">
+<meta property="og:description" content="الطعم اللي نفسك فيه، لحد عندك. اطلب من المنيو.">
+<meta property="og:video" content="dodo-ad.mp4">
+<style>
+:root{
+  --bg:#0e0c0a; --ground:#312818; --panel:#17130f; --line:#2e261d;
+  --gold:#e2b972; --gold2:#c9922f; --ink:#f7f1e6; --muted:#b9aa96;
+  --tomato:#e2694b; --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo','Segoe UI',Tahoma,sans-serif;line-height:1.5;font-size:16px}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+.page{min-height:100svh;display:flex;flex-direction:column;align-items:center;
+  background:
+   radial-gradient(120% 90% at 50% -20%,rgba(226,185,114,.18),transparent 60%),
+   linear-gradient(180deg,#14100c,#0e0c0a)}
+.shell{width:100%;max-width:520px;min-height:100svh;display:flex;flex-direction:column}
+
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--ground)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+   radial-gradient(70% 45% at 50% 110%,rgba(226,105,75,.28),transparent 70%),
+   radial-gradient(60% 40% at 50% -10%,rgba(226,185,114,.12),transparent 70%);z-index:3}
+
+/* progress */
+.progress{position:absolute;top:0;inset-inline:0;height:4px;background:rgba(255,255,255,.08);z-index:6}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+
+/* scenes */
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:34px 26px 30px;opacity:0;visibility:hidden;transition:opacity .45s ease;z-index:1}
+.scene.on{opacity:1;visibility:visible;z-index:2}
+.scene h1{margin:0;font-size:clamp(26px,7.6vw,36px);line-height:1.35;font-weight:800;color:var(--ink)}
+.scene .accent{color:var(--tomato)}
+.scene .line{margin:14px 0 0;font-size:clamp(16px,4.6vw,20px);color:var(--ink);font-weight:600}
+.scene .tag{display:block;font-size:clamp(30px,9vw,42px);font-weight:800;color:var(--tomato);direction:ltr;letter-spacing:.5px}
+.scene .link{display:inline-block;margin-top:10px;font-size:clamp(17px,5vw,22px);font-weight:700;color:var(--gold);
+  direction:ltr;border-bottom:2px solid rgba(226,185,114,.55);padding-bottom:2px}
+.scene .num{display:block;margin-top:18px;font-size:clamp(34px,10.5vw,50px);font-weight:800;color:var(--tomato);
+  direction:ltr;letter-spacing:1px;line-height:1.15}
+.scene .lead{margin:0 0 10px;font-size:clamp(16px,4.6vw,20px);color:var(--ink);font-weight:700}
+.scene.pic{padding:0}
+.scene.pic .picwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px}
+.scene.pic img{max-width:100%;max-height:52%;object-fit:contain;border-radius:14px;
+  box-shadow:0 16px 44px rgba(0,0,0,.6);border:1px solid rgba(226,185,114,.35);background:#000}
+.scene.pic .text{position:relative;z-index:2;margin-top:auto;padding:0 20px 28px;width:100%;
+  background:linear-gradient(180deg,transparent,rgba(14,12,10,.82) 45%)}
+.scene.pic h1{font-size:clamp(22px,6.4vw,30px)}
+.scene.pic .line{font-size:clamp(15px,4.3vw,18px);margin-top:8px}
+
+/* cover */
+.cover{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:30px 24px;background:linear-gradient(180deg,#14100c,#0e0c0a);transition:opacity .35s ease}
+.cover.hide{opacity:0;pointer-events:none}
+.cover img.logo{width:92px;height:92px;border-radius:50%;border:2px solid rgba(226,185,114,.55);
+  box-shadow:0 8px 28px rgba(0,0,0,.5);object-fit:cover;margin-bottom:12px}
+.cover h1{margin:0;font-size:34px;font-weight:800;
+  background:linear-gradient(180deg,#f6dfae,#c9922f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover p{margin:4px 0 22px;color:var(--muted);font-size:15px}
+.playbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 34px;border-radius:999px;
+  font-weight:800;font-size:19px;color:#1a1409;background:linear-gradient(180deg,#f0cf94,#c9922f);
+  box-shadow:0 10px 28px rgba(201,146,47,.35)}
+.playbtn:active{transform:scale(.98)}
+.playbtn[disabled]{opacity:.55}
+.cover small{display:block;margin-top:14px;color:var(--muted);font-size:12.5px}
+
+/* end actions */
+.endbar{position:absolute;inset-inline:0;bottom:0;z-index:9;padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+  display:none;gap:10px;flex-direction:column;align-items:center;background:linear-gradient(180deg,transparent,rgba(14,12,10,.92) 40%)}
+.endbar.on{display:flex}
+.endbar .row{display:flex;gap:10px;width:100%}
+.endbar a,.endbar button{flex:1;display:flex;align-items:center;justify-content:center;padding:13px 10px;border-radius:999px;
+  font-weight:700;font-size:15px;text-align:center}
+.endbar .primary{background:linear-gradient(180deg,#f0cf94,#c9922f);color:#1a1409}
+.endbar .ghost{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink)}
+
+/* footer */
+.foot{flex:none;padding:10px 16px calc(10px + env(safe-area-inset-bottom));text-align:center;
+  font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);background:#0e0c0a}
+.foot a{color:var(--gold);text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="shell">
+    <div class="stage" id="stage">
+      <div class="progress"><i id="bar"></i></div>
+
+      <!-- Scene 1 -->
+      <section class="scene" data-scene="1">
+        <h1>يا ترى إيه اللي يخلي <span class="accent">لقمة واحدة</span> تنسيك تعب اليوم كله؟</h1>
+        <p class="line">استنى وهقولك!</p>
+      </section>
+
+      <!-- Scene 2 -->
+      <section class="scene pic" data-scene="2">
+        <div class="picwrap"><img src="burger.jpg" alt="برجر موتزاريلا وبطاطس" width="640" height="850"></div>
+        <div class="text">
+          <h1>السر عند مطبخ دودو!</h1>
+          <p class="line">سندوتشات فرنساوي محشية للآخر، وبطاطس سوري وموتزاريلا تسيح من جمالها!</p>
+        </div>
+      </section>
+
+      <!-- Scene 3 -->
+      <section class="scene pic" data-scene="3">
+        <div class="picwrap"><img src="tagine.jpg" alt="طاجن موتزاريلا" width="640" height="853"></div>
+        <div class="text">
+          <h1>ولو نفسك في أكلة تقيلة ومظبوطة</h1>
+          <p class="line">عندنا طواجن ومشويات وأصناف كتير هتفتح نفسك!</p>
+        </div>
+      </section>
+
+      <!-- Scene 4 -->
+      <section class="scene pic" data-scene="4">
+        <div class="picwrap"><img src="grill.jpg" alt="نص فرخة ورز" width="640" height="850"></div>
+        <div class="text">
+          <h1>بص على الأكل ده…</h1>
+          <p class="line">سخن، شهي، ومتجهز علشان تستمتع بكل لقمة!</p>
+        </div>
+      </section>
+
+      <!-- Scene 5 -->
+      <section class="scene" data-scene="5">
+        <p class="lead">اطلب دلوقتي من مطبخ دودو</p>
+        <span class="tag" dir="ltr">01128453664</span>
+        <a class="link" dir="ltr" href="https://wwwmedo1052-alt.github.io/" target="_blank" rel="noopener">wwwmedo1052-alt.github.io</a>
+      </section>
+
+      <!-- Cover / start -->
+      <div class="cover" id="cover">
+        <img class="logo" src="../assets/logo.jpg" alt="لوجو مطبخ دودو" width="92" height="92">
+        <h1>مطبخ دودو</h1>
+        <p>الطعم اللي نفسك فيه، لحد عندك</p>
+        <button class="playbtn" id="start" type="button" disabled>▶ شاهد الإعلان</button>
+        <small id="hint">جاري التحميل…</small>
+      </div>
+
+      <!-- End actions -->
+      <div class="endbar" id="endbar">
+        <div class="row">
+          <a class="primary" href="https://wwwmedo1052-alt.github.io/" target="_blank" rel="noopener">اطلب من المنيو</a>
+          <button class="ghost" id="replay" type="button">أعد التشغيل</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <a href="dodo-ad.mp4" download>تحميل الفيديو (MP4)</a>
+    </div>
+  </div>
+</div>
+
+<audio id="audio" preload="auto" playsinline>
+  <source src="ad.m4a" type="audio/mp4">
+  <source src="ad.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+(function(){
+  var STARTS = [0, 5.3, 13.7, 20.8, 26.8, 40];
+  var audio = document.getElementById('audio');
+  var cover = document.getElementById('cover');
+  var start = document.getElementById('start');
+  var hint = document.getElementById('hint');
+  var bar = document.getElementById('bar');
+  var endbar = document.getElementById('endbar');
+  var replay = document.getElementById('replay');
+  var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene'));
+  var imgs = Array.prototype.slice.call(document.querySelectorAll('.scene img'));
+  var current = -1, raf = 0, ready = false, started = false;
+
+  function preload(){
+    var pending = imgs.length;
+    if (!pending) return Promise.resolve();
+    return Promise.all(imgs.map(function(im){
+      return new Promise(function(res){
+        function done(){ if (--pending === 0) res(); }
+        if (im.complete && im.naturalWidth) { done(); return; }
+        im.addEventListener('load', done, {once:true});
+        im.addEventListener('error', done, {once:true});
+      });
+    }));
+  }
+
+  function readyNow(){
+    if (ready) return;
+    ready = true;
+    start.disabled = false;
+    hint.textContent = 'اضغط للتشغيل بالصوت';
+  }
+
+  function show(n){
+    if (n === current) return;
+    current = n;
+    scenes.forEach(function(s, i){ s.classList.toggle('on', i === n); });
+  }
+
+  function tick(){
+    var t = audio.currentTime || 0;
+    var idx = 0;
+    for (var i = 0; i < 5; i++) if (t >= STARTS[i]) idx = i;
+    show(idx);
+    var pct = Math.min(100, Math.max(0, (t / STARTS[5]) * 100));
+    bar.style.width = pct + '%';
+    if (!audio.paused && !audio.ended) raf = requestAnimationFrame(tick);
+  }
+
+  function begin(){
+    started = true;
+    cover.classList.add('hide');
+    endbar.classList.remove('on');
+    audio.currentTime = 0;
+    show(0);
+    var p = audio.play();
+    if (p && p.catch) p.catch(function(){ hint.textContent = 'اضغط زر التشغيل مرة تانية'; });
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+  }
+
+  start.addEventListener('click', begin);
+  replay.addEventListener('click', begin);
+
+  audio.addEventListener('ended', function(){
+    cancelAnimationFrame(raf);
+    show(4);
+    bar.style.width = '100%';
+    endbar.classList.add('on');
+  });
+
+  audio.addEventListener('error', function(){
+    if (!started) { hint.textContent = 'تعذر تحميل الصوت. جرّب تحديث الصفحة.'; }
+  });
+
+  Promise.all([
+    preload(),
+    new Promise(function(res){
+      if (audio.readyState >= 3) { res(); return; }
+      audio.addEventListener('canplaythrough', res, {once:true});
+      audio.addEventListener('loadeddata', res, {once:true});
+      audio.addEventListener('error', res, {once:true});
+      setTimeout(res, 6000);
+    })
+  ]).then(readyNow);
+  setTimeout(readyNow, 8000);
+})();
+</script>
+</body>
+</html>
